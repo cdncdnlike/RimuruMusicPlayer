@@ -1,0 +1,1 @@
+Source: https://github.com/luckyelysia/LiquidGlassWinUI/tree/77d9ff9d99a7c388c67e07d8c15755e79618aec5 (1.0.3). Unmodified managed sources and four embedded shaders. The matching NuGet package supplies only the native x64 runtime. See LICENSE.

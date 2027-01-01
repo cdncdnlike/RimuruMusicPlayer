@@ -21,30 +21,16 @@ When installing Visual Studio 2026, please select the following workload:
 
 ![Visual Studio Component Installation](Images/VisualStudioComponent.png)
 
-### 2. Clone the Project Repository
+### 2. Build the unpackaged EXE
 
-Use Git to clone this project to your local machine:
+From the project root, run:
 
-```bash
-git clone https://github.com/LanZhan-Harmony/WindowsMusicPlayer-TheUntamedMusicPlayer.git
+```powershell
+.\build-exe.ps1
 ```
 
-### 3. Open the Project in Visual Studio
+The script uses the local toolchain when available, otherwise Visual Studio MSBuild, MSVC and the Windows SDK. Launch `RimuruMusicPlayer.exe` in `bin\Release\win-x64`. Distribute the entire folder, including its DLLs, PRI files and Assets directory. No MSIX installation is required.
 
-Open the `UntamedMusicPlayer.slnx` file in Visual Studio.
+### 3. Run in Visual Studio
 
-### 4. Restore NuGet Packages
-
-Wait for Visual Studio to automatically restore the NuGet dependencies.
-
-### 5. Compile BassAudioEngine
-
-Right-click on the `BassAudioEngine` project and select "Build" to compile the audio engine.
-![Build BassAudioEngine](Images/BuildBassAudioEngine.png)
-
-### 6. Build and Run Untamed Music Player
-
-Right-click on the `Untamed Music Player` project and select "Set as StartUp Project".
-![Set as StartUp Project](Images/SetStartupProject.png)
-
-Click the "**▶ Untamed Music Player (Package)**" button in the toolbar to start debugging and running the application.
+With the Windows SDK installed, open `RimuruMusicPlayer.slnx`, select `x64`, set `RimuruMusicPlayer` as the startup project and press F5. The solution builds `BassAudioEngine` first. Building just the C# project requires the matching native engine DLL to be present already.

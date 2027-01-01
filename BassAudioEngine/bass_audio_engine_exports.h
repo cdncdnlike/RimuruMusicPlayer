@@ -19,6 +19,7 @@ BAE_API BOOL WINAPI BaePlay(BOOL isExclusiveMode);
 BAE_API void WINAPI BaePause(BOOL isExclusiveMode);
 BAE_API void WINAPI BaeSetSpeed(double speed);
 BAE_API void WINAPI BaeSetVolume(double volume);
+BAE_API BOOL WINAPI BaeSetEqualizer(BOOL enabled, const float *gains, int count);
 BAE_API double WINAPI BaeGetPositionSeconds();
 BAE_API BOOL WINAPI BaeSetPositionSeconds(double targetSeconds);
 BAE_API int WINAPI BaeGetLastError();

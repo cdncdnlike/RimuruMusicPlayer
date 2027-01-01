@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+		<TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+		<RootNamespace>RimuruMusicPlayer</RootNamespace>
+		<ApplicationIcon>Assets/AppIcon/Icon.ico</ApplicationIcon>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<Platforms>x86;x64;arm64</Platforms>
+		<Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$(Platform)</RuntimeIdentifier>
+		<WindowsPackageType>None</WindowsPackageType>
+		<!-- 仅使用 WinUI 的 PRI 资源发布工具；WindowsPackageType=None 禁用打包。 -->
+		<EnableMsixTooling>true</EnableMsixTooling>
+		<SelfContained>true</SelfContained>
+		<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+		<PublishAot>false</PublishAot>
+		<PublishTrimmed>false</PublishTrimmed>
+		<DefaultLanguage>en</DefaultLanguage>
+		<Version>0.5.17.2</Version>
+		<PublishProfile>win-$(Platform).pubxml</PublishProfile>
+		<UseWinUI>True</UseWinUI>
+		<DefineConstants Condition="'$(LiquidGlassBuild)' == 'true'">$(DefineConstants);LIQUID_GLASS</DefineConstants>
+		<DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+		<LangVersion>preview</LangVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="Assets\**\*" />
+		<Content Update="Assets\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+		<None Remove="Libraries\$(Platform)\BassAudioEngine.dll" />
+		<None Include="Libraries\$(Platform)\BassAudioEngine.dll" />
+		<None Update="Libraries\$(Platform)\*.dll">
+			<Link>%(Filename)%(Extension)</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Manifest Include="$(ApplicationManifest)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ColorThief.ImageSharp" Version="1.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
+		<PackageReference Include="CommunityToolkit.WinUI.Converters" Version="8.2.251219" />
+		<PackageReference Include="CommunityToolkit.WinUI.Media" Version="8.2.251219" />
+		<PackageReference Include="hyjiacan.pinyin4net" Version="4.1.1" />
+		<PackageReference Include="MemoryPack" Version="1.21.4" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+		<PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.2-experimental9" Condition="'$(LiquidGlassBuild)' != 'true'" />
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="[2.2.0]" Condition="'$(LiquidGlassBuild)' == 'true'" />
+		<PackageReference Include="LiquidGlassWinUI" Version="[1.0.3]" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" Condition="'$(LiquidGlassBuild)' == 'true'" />
+		<PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1" />
+		<PackageReference Include="RawInput.Sharp" Version="0.1.3" />
+		<PackageReference Include="TagLibSharp" Version="2.3.0" />
+		<PackageReference Include="WinUIEx" Version="2.9.1" />
+		<PackageReference Include="z440.atl.core" Version="7.15.3" />
+		<PackageReference Include="ZLinq" Version="1.5.6" />
+		<PackageReference Include="ZLogger" Version="2.5.10" />
+	</ItemGroup>
+
+	<!-- LiquidGlassWinUI targets the stable 2.2.0 runtime, not experimental9. -->
+	<ItemGroup Condition="'$(LiquidGlassBuild)' == 'true'">
+		<Compile Remove="Helpers\Acrylics\AcrylicVisual.cs" />
+        <ProjectReference Include="..\ThirdParty\LiquidGlassWinUI\LiquidGlassWinUI.csproj" />
+        <None Include="$(PkgLiquidGlassWinUI)\runtimes\win-x64\native\CustomEffectRuntimeNative.dll" Link="CustomEffectRuntimeNative.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <None Include="..\ThirdParty\LiquidGlassWinUI\LICENSE" Link="LiquidGlassWinUI.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+	<Target Name="ValidateGlassPlatform" BeforeTargets="PrepareForBuild" Condition="'$(LiquidGlassBuild)' == 'true'">
+		<Error Condition="'$(Platform)' != 'x64' Or '$(RuntimeIdentifier)' != 'win-x64'" Text="LiquidGlassWinUI requires win-x64." />
+	</Target>
+
+	<!-- Windows App SDK 2.2 stable and experimental omit this DLL from its self-contained file list.
+	     Extract just that file from the matching restored runtime, without installing the package. -->
+	<Target Name="IncludeAppRuntimeInsights" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
+		<PropertyGroup>
+			<_InsightsDll>Microsoft.WindowsAppRuntime.Insights.Resource.dll</_InsightsDll>
+			<_InsightsPath>$(IntermediateOutputPath)AppRuntime\</_InsightsPath>
+		</PropertyGroup>
+		<ItemGroup>
+			<_RuntimeArchive Include="$(PkgMicrosoft_WindowsAppSDK_Runtime)\tools\MSIX\win10-$(Platform)\Microsoft.WindowsAppRuntime.2*.msix" />
+		</ItemGroup>
+		<Unzip SourceFiles="@(_RuntimeArchive)" DestinationFolder="$(_InsightsPath)" Include="$(_InsightsDll)" />
+		<ItemGroup>
+			<None Include="$(_InsightsPath)$(_InsightsDll)" Link="$(_InsightsDll)"
+			      CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+			<FileWrites Include="$(_InsightsPath)$(_InsightsDll)" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="CheckAudioEngine" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+		<Error Condition="!Exists('Libraries\$(Platform)\BassAudioEngine.dll')"
+		       Text="Build BassAudioEngine for $(Platform) before building RimuruMusicPlayer." />
+	</Target>
+</Project>

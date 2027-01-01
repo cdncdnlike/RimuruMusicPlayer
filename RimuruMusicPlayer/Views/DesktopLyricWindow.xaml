@@ -1,0 +1,54 @@
+﻿<winuiex:WindowEx x:Class="RimuruMusicPlayer.Views.DesktopLyricWindow"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                  xmlns:local="using:RimuruMusicPlayer.Views"
+                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:lyrics="using:RimuruMusicPlayer.LyricRenderer"
+                  xmlns:model="using:RimuruMusicPlayer.Models"
+                  xmlns:winuiex="using:WinUIEx"
+                  Closed="Window_Closed"
+                  mc:Ignorable="d">
+
+    <Grid x:Name="Draggable" VerticalAlignment="Center">
+        <Border x:Name="AnimatedBorder"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="0">
+            <Grid>
+            <TextBlock x:Name="DesktopLyricContent"
+                       Width="{x:Bind GetTextBlockWidth(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       Height="{x:Bind GetTextBlockHeight(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       lyrics:LyricHighlight.Length="{x:Bind model:Data.LyricManager.HighlightLength, Mode=OneWay}"
+                       HorizontalTextAlignment="Center" MaxLines="2"
+                       SizeChanged="LyricContentTextBlock_SizeChanged"
+                       Text="{x:Bind model:Data.LyricManager.CurrentLyricContent, Mode=OneWay}"
+                       TextAlignment="Center" TextTrimming="WordEllipsis"/>
+            <TextBlock x:Name="SweepOverlay" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"
+                       Width="{x:Bind GetTextBlockWidth(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       Height="{x:Bind GetTextBlockHeight(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       HorizontalTextAlignment="Center" MaxLines="2"
+                       Text="{x:Bind model:Data.LyricManager.CurrentLyricContent, Mode=OneWay}"
+                       TextAlignment="Center" TextTrimming="WordEllipsis">
+                <TextBlock.Clip><RectangleGeometry Rect="0,0,0,0"/></TextBlock.Clip>
+            </TextBlock>
+            <TextBlock x:Name="TranslationSweepOverlay" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"
+                       Width="{x:Bind GetTextBlockWidth(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       Height="{x:Bind GetTextBlockHeight(model:Data.LyricManager.CurrentLyricContent), Mode=OneWay}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       HorizontalTextAlignment="Center" MaxLines="2"
+                       Text="{x:Bind model:Data.LyricManager.CurrentLyricContent, Mode=OneWay}"
+                       TextAlignment="Center" TextTrimming="WordEllipsis">
+                <TextBlock.Clip><RectangleGeometry Rect="0,0,0,0"/></TextBlock.Clip>
+            </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+    <Window.SystemBackdrop>
+        <winuiex:TransparentTintBackdrop/>
+    </Window.SystemBackdrop>
+</winuiex:WindowEx>

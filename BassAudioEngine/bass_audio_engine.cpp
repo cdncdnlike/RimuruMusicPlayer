@@ -22,6 +22,7 @@ namespace
 	{
 		HSTREAM mainHandle{};  // Source decode stream
 		HSTREAM fxHandle{};	   // BASS_FX tempo stream (always decode in exclusive mode)
+		HFX equalizer{};
 		HSTREAM mixerHandle{}; // BASSmix mixer stream (exclusive mode only, decode mode)
 		bool bassInitialized{};
 		bool wasapiInitialized{};
@@ -261,6 +262,7 @@ namespace
 		if (g_engine.fxHandle != 0) [[likely]]
 		{
 			BASS_StreamFree(g_engine.fxHandle);
+			g_engine.equalizer = 0; // freed with its channel
 			g_engine.fxHandle = 0;
 		}
 
@@ -555,6 +557,35 @@ void WINAPI BaeSetVolume(double volume)
 {
 	const std::lock_guard lock{g_engineMutex};
 	ApplyVolumeUnsafe(static_cast<float>(volume));
+}
+
+BOOL WINAPI BaeSetEqualizer(BOOL enabled, const float *gains, int count)
+{
+	constexpr std::array<float, 9> bands{62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
+	const std::lock_guard lock{g_engineMutex};
+	const auto stream = g_engine.fxHandle;
+	if (!stream) return FALSE;
+	if (!enabled)
+	{
+		if (g_engine.equalizer && !BASS_ChannelRemoveFX(stream, g_engine.equalizer)) return FALSE;
+		g_engine.equalizer = 0;
+		return TRUE;
+	}
+	if (!gains || count != static_cast<int>(bands.size())) return FALSE;
+	BASS_CHANNELINFO info{};
+	if (!BASS_ChannelGetInfo(stream, &info)) return FALSE;
+	if (!g_engine.equalizer)
+	{
+		g_engine.equalizer = BASS_ChannelSetFX(stream, BASS_FX_BFX_PEAKEQ, 0);
+		if (!g_engine.equalizer) return FALSE;
+	}
+	// Apply before the WASAPI mixer so both shared and exclusive playback use the same EQ.
+	for (int i = 0; i < count && bands[i] < info.freq / 2.0f; ++i)
+	{
+		BASS_BFX_PEAKEQ band{i, 1.0f, 0.0f, bands[i], gains[i], BASS_BFX_CHANALL};
+		if (!BASS_FXSetParameters(g_engine.equalizer, &band)) return FALSE;
+	}
+	return TRUE;
 }
 
 double WINAPI BaeGetPositionSeconds()

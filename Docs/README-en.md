@@ -5,12 +5,14 @@
 </div>
 
 <p align="center">
-  <img alt="Untamed Music Player Icon" width="128" align="center" src="Images/Icon.png">
+  <img alt="RimuruMusicPlayer Icon" width="128" align="center" src="Images/Icon.png">
 </p>
 
 <h1 align="center">
-  Untamed Music Player
+  RimuruMusicPlayer
 </h1>
+
+> Based on [Untamed Music Player](https://github.com/LanZhan-Harmony/WindowsMusicPlayer-TheUntamedMusicPlayer). Store, release and support links below refer to the upstream project.
 
 <p align="center">
 A modern music player for online and local music streaming

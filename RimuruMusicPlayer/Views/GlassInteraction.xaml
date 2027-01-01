@@ -1,0 +1,28 @@
+<UserControl x:Class="RimuruMusicPlayer.Views.GlassInteraction"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" IsHitTestVisible="False" IsTabStop="False">
+    <Canvas x:Name="Layer">
+        <Grid x:Name="Lens" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border x:Name="Optics" Opacity="0.09"/>
+            <Border x:Name="Light" BorderThickness="1.25">
+                <Border.Background>
+                    <RadialGradientBrush x:Name="Glow" MappingMode="Absolute" RadiusX="100" RadiusY="74">
+                        <GradientStop Color="#BFFFFFFF"/>
+                        <GradientStop Color="#46FFFFFF" Offset="0.38"/>
+                        <GradientStop Color="#18FFFFFF" Offset="0.74"/>
+                        <GradientStop Color="#08FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush x:Name="Rim">
+                        <GradientStop Color="#FFFFFFFF"/>
+                        <GradientStop Color="#A8FFFFFF" Offset=".24"/>
+                        <GradientStop Color="#12FFFFFF" Offset=".53"/>
+                        <GradientStop Color="#62FFFFFF" Offset=".8"/>
+                        <GradientStop Color="#E0FFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+        </Grid>
+    </Canvas>
+</UserControl>

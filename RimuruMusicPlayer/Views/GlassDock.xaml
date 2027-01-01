@@ -1,0 +1,102 @@
+<UserControl x:Class="RimuruMusicPlayer.Views.GlassDock"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m="using:RimuruMusicPlayer.Models" SizeChanged="ResizeDock">
+    <UserControl.Resources>
+        <ResourceDictionary Source="ms-appx:///Styles/GlassInputs.xaml"/>
+    </UserControl.Resources>
+    <Border x:Name="TransportGlass" Style="{StaticResource GlassPane}" Margin="12,10,12,12" CornerRadius="24">
+        <Grid x:Name="DockBody" ColumnSpacing="8" Padding="12,0" CornerRadius="24">
+            <Grid.Style><Style TargetType="Grid"><Setter Property="Background" Value="{ThemeResource GlassTransportTint}"/></Style></Grid.Style>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button x:Uid="PlayBar_Prev" Style="{StaticResource GlassAction}"  IsEnabled="{x:Bind Player.ViewModel.Availability, Mode=OneWay}" Click="{x:Bind m:Data.MusicPlayer.PlayPreviousSong}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="B" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon Glyph="&#xE892;" FontSize="17"/>
+                </Button>
+                <Button x:Name="Play" Style="{StaticResource GlassPlayButton}" Width="50" Height="50" CornerRadius="25" Padding="0"
+                        ToolTipService.ToolTip="{x:Bind Player.GetPlayPauseTooltip(m:Data.PlayState.PlayState), Mode=OneWay}"
+                         IsEnabled="{x:Bind Player.ViewModel.Availability, Mode=OneWay}" Click="{x:Bind m:Data.MusicPlayer.PlayPauseUpdate}">
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#DAFFFFFF"/>
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#EEFFFFFF"/>
+                        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FF222833"/>
+                        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FF222833"/>
+                    </Button.Resources>
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="Space"/><KeyboardAccelerator Key="P" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon FontFamily="{StaticResource UntamedFontFamily}" Glyph="{x:Bind Player.GetPlayPauseIcon(m:Data.PlayState.PlayState), Mode=OneWay}" FontSize="21"/>
+                </Button>
+                <Button x:Uid="PlayBar_Next" Style="{StaticResource GlassAction}"  IsEnabled="{x:Bind Player.ViewModel.Availability, Mode=OneWay}" Click="{x:Bind m:Data.MusicPlayer.PlayNextSong}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="F" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon Glyph="&#xE893;" FontSize="17"/>
+                </Button>
+            </StackPanel>
+            <Button x:Name="Artwork" Grid.Column="1" x:Uid="PlayBar_NowPlaying" Padding="0" CornerRadius="14" Width="60" Height="60"
+                    Click="{x:Bind Player.ViewModel.DetailModeUpdate}" IsEnabled="{x:Bind Player.ViewModel.Availability, Mode=OneWay}">
+                <Button.KeyboardAccelerators><KeyboardAccelerator Key="N" Modifiers="Control"/></Button.KeyboardAccelerators>
+                <Grid Width="60" Height="60" CornerRadius="14" Background="{ThemeResource GlassMediaTile}">
+                    <FontIcon Glyph="&#xE8D6;"/>
+                    <Image Source="{x:Bind m:Data.PlayState.CurrentSong.Cover, Mode=OneWay}" Stretch="UniformToFill"/>
+                </Grid>
+            </Button>
+            <Grid Grid.Column="2" VerticalAlignment="Center">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                <Grid ColumnSpacing="10" Margin="3,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="Title" FontWeight="SemiBold" Text="{x:Bind m:Data.PlayState.CurrentSong.Title, Mode=OneWay, TargetNullValue=Rimuru}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{x:Bind m:Data.PlayState.CurrentSong.ArtistsStr, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Time" Grid.Column="1" VerticalAlignment="Bottom" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="{x:Bind Clock(m:Data.PlayState.CurrentPlayingTime, m:Data.PlayState.TotalPlayingTime), Mode=OneWay}"/>
+                </Grid>
+                <Slider x:Name="Seek" Grid.Row="1" x:Uid="PlayBar_Seek" Minimum="0" Maximum="100" IsThumbToolTipEnabled="False"
+                        IsEnabled="{x:Bind Player.ViewModel.Availability, Mode=OneWay}"
+                        Visibility="{x:Bind Player.GetSliderVisibility(m:Data.PlayState.PlayState), Mode=OneWay}"
+                        Value="{x:Bind Player.GetPositionPercentage(m:Data.PlayState.CurrentPlayingTime, m:Data.PlayState.TotalPlayingTime), Mode=OneWay}"/>
+                <ProgressBar Grid.Row="1" IsIndeterminate="True" Visibility="{x:Bind Player.GetProgressVisibility(m:Data.PlayState.PlayState), Mode=OneWay}"/>
+            </Grid>
+            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                <Button x:Name="Shuffle" Style="{StaticResource GlassAction}" Click="{x:Bind m:Data.PlayQueueManager.ShuffleModeUpdate}" ToolTipService.ToolTip="{x:Bind Player.GetShuffleModeToolTip(m:Data.PlayState.ShuffleMode), Mode=OneWay}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="H" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon FontSize="16" FontFamily="{StaticResource UntamedFontFamily}" Glyph="{x:Bind Player.GetShuffleModeIcon(m:Data.PlayState.ShuffleMode), Mode=OneWay}"/>
+                </Button>
+                <Button x:Name="Repeat" Style="{StaticResource GlassAction}" Click="{x:Bind m:Data.PlayQueueManager.RepeatModeUpdate}" ToolTipService.ToolTip="{x:Bind Player.GetRepeatModeToolTip(m:Data.PlayState.RepeatMode), Mode=OneWay}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="T" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon FontSize="16" FontFamily="{StaticResource UntamedFontFamily}" Glyph="{x:Bind Player.GetRepeatModeIcon(m:Data.PlayState.RepeatMode), Mode=OneWay}"/>
+                </Button>
+                <Button x:Name="Volume" x:Uid="PlayBar_Volume" Style="{StaticResource GlassAction}">
+                    <FontIcon FontSize="16" FontFamily="{StaticResource UntamedFontFamily}" Glyph="{x:Bind Player.GetVolumeIcon(m:Data.PlayState.Volume, m:Data.PlayState.IsMute), Mode=OneWay}"/>
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Orientation="Horizontal" Spacing="10" RequestedTheme="Dark">
+                                <StackPanel.Resources>
+                                    <ResourceDictionary Source="ms-appx:///Styles/GlassInputs.xaml"/>
+                                </StackPanel.Resources>
+                                <Button AccessKey="M" Style="{StaticResource GlassAction}" Click="{x:Bind m:Data.MusicPlayer.MuteUnmuteUpdate}">
+                                    <FontIcon FontSize="16" FontFamily="{StaticResource UntamedFontFamily}" Glyph="{x:Bind Player.GetVolumeIcon(m:Data.PlayState.Volume, m:Data.PlayState.IsMute), Mode=OneWay}"/>
+                                </Button>
+                                <Slider x:Uid="PlayBar_Volume" AccessKey="V" Width="180" VerticalAlignment="Center"
+                                        IsThumbToolTipEnabled="False" Minimum="0" Maximum="100"
+                                        Value="{x:Bind m:Data.PlayState.Volume, Mode=TwoWay}"/>
+                                <TextBlock Width="28" VerticalAlignment="Center" TextAlignment="Center"
+                                           Text="{x:Bind m:Data.PlayState.Volume, Mode=OneWay}"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button x:Name="Full" x:Uid="PlayBar_FullScreen" Style="{StaticResource GlassAction}" Click="{x:Bind Player.ViewModel.FullScreenButton_Click}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="F11"/></Button.KeyboardAccelerators>
+                    <FontIcon FontSize="16" Glyph="{x:Bind Player.GetFullScreenIcon(Player.ViewModel.IsFullScreen), Mode=OneWay}"/>
+                </Button>
+                <Button x:Uid="SongDownload" Style="{StaticResource GlassAction}" Click="{x:Bind Player.DownloadCurrent_Click}" Visibility="{x:Bind Player.DownloadVisibility(m:Data.PlayState.CurrentBriefSong), Mode=OneWay}"><FontIcon FontSize="16" Glyph="&#xE896;"/></Button>
+                <Button x:Uid="PlayBar_DesktopLyric" Style="{StaticResource GlassAction}" Click="{x:Bind Player.ViewModel.DesktopLyricButton_Click}">
+                    <Button.KeyboardAccelerators><KeyboardAccelerator Key="M" Modifiers="Control"/></Button.KeyboardAccelerators>
+                    <FontIcon FontSize="16" Glyph="&#xE70A;"/>
+                </Button>
+                <Button x:Name="More" x:Uid="PlayBar_More" Style="{StaticResource GlassAction}"><FontIcon FontSize="16" Glyph="&#xE712;"/></Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
+

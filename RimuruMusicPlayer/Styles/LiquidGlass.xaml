@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="GlassSidebar" Color="#20181C30"/>
+            <SolidColorBrush x:Key="GlassSheet" Color="#2411182A"/>
+            <SolidColorBrush x:Key="GlassSelection" Color="#35FFFFFF"/>
+            <SolidColorBrush x:Key="GlassStroke" Color="#3BFFFFFF"/>
+            <SolidColorBrush x:Key="GlassRow" Color="#16FFFFFF"/>
+            <SolidColorBrush x:Key="GlassField" Color="#24FFFFFF"/>
+            <SolidColorBrush x:Key="GlassTransportTint" Color="#281C1E24"/>
+            <SolidColorBrush x:Key="GlassWindow" Color="#16121727"/>
+            <SolidColorBrush x:Key="GlassRail" Color="#241F2531"/>
+            <SolidColorBrush x:Key="GlassRailBorder" Color="#13FFFFFF"/>
+            <SolidColorBrush x:Key="GlassBody" Color="#161D2330"/>
+            <SolidColorBrush x:Key="GlassRim" Color="#55FFFFFF"/>
+            <SolidColorBrush x:Key="GlassMediaTile" Color="#322E3643"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="GlassSidebar" Color="#66F2F7FF"/>
+            <SolidColorBrush x:Key="GlassSheet" Color="#65FAFCFF"/>
+            <SolidColorBrush x:Key="GlassSelection" Color="#5FFFFFFF"/>
+            <SolidColorBrush x:Key="GlassStroke" Color="#99FFFFFF"/>
+            <SolidColorBrush x:Key="GlassRow" Color="#79FFFFFF"/>
+            <SolidColorBrush x:Key="GlassField" Color="#BEFFFFFF"/>
+            <SolidColorBrush x:Key="GlassTransportTint" Color="#BFFFFFFF"/>
+            <SolidColorBrush x:Key="GlassWindow" Color="#58ECF2FC"/>
+            <SolidColorBrush x:Key="GlassRail" Color="#72F9FCFF"/>
+            <SolidColorBrush x:Key="GlassRailBorder" Color="#12000000"/>
+            <SolidColorBrush x:Key="GlassBody" Color="#52FFFFFF"/>
+            <SolidColorBrush x:Key="GlassRim" Color="#BCFFFFFF"/>
+            <SolidColorBrush x:Key="GlassMediaTile" Color="#36FFFFFF"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="GlassSidebar" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassSheet" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassSelection" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassStroke" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassRow" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassField" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassTransportTint" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassWindow" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassRail" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassRailBorder" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassBody" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassRim" Color="Transparent"/>
+            <SolidColorBrush x:Key="GlassMediaTile" Color="Transparent"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <DataTemplate x:Key="PlaylistVector"><PathIcon Width="19" Height="19" Data="M1,2 H19 V4 H1 Z M1,8 H11 V10 H1 Z M1,14 H9 V16 H1 Z M14,8 L20,7 V10 L16,11 V16 C16,20 9,21 9,17 C9,15 11,14 14,14 Z"/></DataTemplate>
+    <DataTemplate x:Key="QueueVector"><PathIcon Width="19" Height="19" Data="M1,2 H19 V4 H1 Z M1,8 H11 V10 H1 Z M1,14 H11 V16 H1 Z M14,8 L21,13 L14,18 Z"/></DataTemplate>
+    <Style x:Key="GlassPane" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource GlassBody}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource GlassRim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="16"/>
+
+    </Style>
+    <Style x:Key="GlassAction" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Width" Value="38"/>
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style x:Key="GlassPlayButton" TargetType="Button" BasedOn="{StaticResource GlassAction}">
+        <Setter Property="Background" Value="#B8FFFFFF"/>
+        <Setter Property="Foreground" Value="#FF222833"/>
+        <Setter Property="BorderBrush" Value="#BFFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+</ResourceDictionary>

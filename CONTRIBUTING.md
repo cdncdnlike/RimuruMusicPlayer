@@ -22,30 +22,16 @@
 
 ![Visual Studio 组件安装图](/Docs/Images/VisualStudioComponent.png)
 
-### 2. 克隆项目源码
+### 2. 构建免安装版 EXE
 
-使用 Git 克隆本项目到本地：
+在本项目根目录运行：
 
-```bash
-git clone https://github.com/LanZhan-Harmony/WindowsMusicPlayer-TheUntamedMusicPlayer.git
+```powershell
+.\build-exe.ps1
 ```
 
-### 3. 在 Visual Studio 中打开项目
+脚本优先使用本机已有的临时工具链，否则使用 Visual Studio 的 MSBuild、MSVC 和 Windows SDK。发布目录为 `bin\Release\win-x64`。双击其中的 `RimuruMusicPlayer.exe` 启动。分发时请复制整个目录，保留 DLL、PRI 和 Assets，不需要安装 MSIX。
 
-在 Visual Studio 中打开 `UntamedMusicPlayer.slnx` 文件。
+### 3. 在 Visual Studio 中运行
 
-### 4. 还原 NuGet 包
-
-等待 Visual Studio 自动还原 NuGet 依赖包。
-
-### 5. 编译 BassAudioEngine
-
-右击 `BassAudioEngine` 项目，选择“生成”以编译音频引擎。
-![编译 BassAudioEngine 图](/Docs/Images/BuildBassAudioEngine.png)
-
-### 6. 编译运行 Untamed Music Player
-
-右击 `Untamed Music Player` 项目，选择“设为启动项目”。
-![设为启动项目图](/Docs/Images/SetStartupProject.png)
-
-点击工具栏中的"**▶ Untamed Music Player (Package)**"按钮开始调试和运行应用程序。
+安装完整的 Windows SDK 后，打开 `RimuruMusicPlayer.slnx`，选择 `x64`，将 `RimuruMusicPlayer` 设为启动项目，按 F5。解决方案会先构建 `BassAudioEngine`。直接构建 C# 项目时，需先准备同架构的音频引擎 DLL。
