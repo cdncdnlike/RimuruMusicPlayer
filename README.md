@@ -77,7 +77,7 @@ Windows 10 2004 及以上
 
 ## 📦 Windows x64 安装
 
-下载并解压 `RimuruMusicPlayer-0.5.17.2-win-x64.zip`，然后运行文件夹中的 `RimuruMusicPlayer.exe`。这是自包含便携版，首次启动无需单独安装 .NET；请保留并分发整个解压文件夹，不要只复制 EXE。
+运行 `RimuruMusicPlayer-Setup-0.5.17.2-win-x64.exe`，按向导完成当前用户安装；安装包包含自包含运行时，无需另装 .NET。也可使用便携 ZIP：解压后运行 `RimuruMusicPlayer.exe`，并保留整个文件夹。开发构建可运行 `build-installer.ps1`（需要 Inno Setup 7），产物位于 `artifacts/`。
 ## 📱 应用界面
 
 <div align="center">
