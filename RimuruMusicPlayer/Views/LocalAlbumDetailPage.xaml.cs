@@ -51,31 +51,11 @@ public sealed partial class LocalAlbumDetailPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        if (
-            Data.ShellViewModel!.NavigatePage
-            is nameof(LocalAlbumsPage)
-                or nameof(LocalArtistDetailPage)
-        )
-        {
-            var animation = ConnectedAnimationService
-                .GetForCurrentView()
-                .GetAnimation("ForwardConnectedAnimation");
-            animation?.TryStart(CoverArt);
-        }
     }
 
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
     {
         base.OnNavigatingFrom(e);
-        if (
-            e.NavigationMode == NavigationMode.Back
-            && Data.ShellViewModel!.NavigatePage == nameof(LocalAlbumsPage)
-        )
-        {
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("BackConnectedAnimation", CoverArt);
-        }
         Cleanup();
     }
 
@@ -94,6 +74,9 @@ public sealed partial class LocalAlbumDetailPage : Page
     private void LocalAlbumDetailPage_Loaded(object sender, RoutedEventArgs e)
     {
         var scrollViewer = SongListView.FindDescendant<ScrollViewer>(); // 检索 ListView 内部使用的 ScrollViewer
+        // WinUI may raise Page.Loaded before the ListView has created its template
+        // ScrollViewer. Skip the optional composition effects until it is available.
+        if (scrollViewer is null) return;
 
         var scrollerPropertySet = ElementCompositionPreview.GetScrollViewerManipulationPropertySet(
             scrollViewer

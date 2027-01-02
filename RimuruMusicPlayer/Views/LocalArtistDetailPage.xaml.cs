@@ -76,13 +76,6 @@ public sealed partial class LocalArtistDetailPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        if (Data.ShellViewModel!.NavigatePage == nameof(LocalArtistsPage))
-        {
-            var animation = ConnectedAnimationService
-                .GetForCurrentView()
-                .GetAnimation("ForwardConnectedAnimation");
-            animation?.TryStart(CoverArt);
-        }
     }
 
     /// <summary>
@@ -92,15 +85,6 @@ public sealed partial class LocalArtistDetailPage : Page
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
     {
         base.OnNavigatingFrom(e);
-        if (
-            e.NavigationMode == NavigationMode.Back
-            && Data.ShellViewModel!.NavigatePage == nameof(LocalArtistsPage)
-        )
-        {
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("BackConnectedAnimation", CoverArt);
-        }
         Cleanup();
     }
 
@@ -623,8 +607,6 @@ public sealed partial class LocalArtistDetailPage : Page
             var localAlbumInfo = Data.MusicLibrary.Albums[info.Name];
             if (localAlbumInfo is not null)
             {
-                if (GetCoverBorder(AlbumGridView, info) is { } border)
-                    ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
                 Data.SelectedLocalAlbum = localAlbumInfo;
                 Data.ShellPage!.Navigate(
                     nameof(LocalAlbumDetailPage),
@@ -690,8 +672,6 @@ public sealed partial class LocalArtistDetailPage : Page
             var localAlbumInfo = Data.MusicLibrary.Albums[info.Name];
             if (localAlbumInfo is not null)
             {
-                if (GetCoverBorder(AlbumGridView, info) is { } border)
-                    ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
                 Data.SelectedLocalAlbum = localAlbumInfo;
                 Data.ShellPage!.Navigate(
                     nameof(LocalAlbumDetailPage),
@@ -704,8 +684,4 @@ public sealed partial class LocalArtistDetailPage : Page
 
     private void AlbumGridViewSelectButton_Click(object sender, RoutedEventArgs e) { }
 
-    private static Border? GetCoverBorder(ListViewBase view, object item) =>
-        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
-            ? root.FindName("CoverBorder") as Border
-            : null;
 }

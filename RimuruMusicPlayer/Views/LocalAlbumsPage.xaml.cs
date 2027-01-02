@@ -77,18 +77,6 @@ public sealed partial class LocalAlbumsPage : Page
         {
             gridView.ScrollIntoView(Data.SelectedLocalAlbum, ScrollIntoViewAlignment.Leading);
             gridView.UpdateLayout();
-            var animation = ConnectedAnimationService
-                .GetForCurrentView()
-                .GetAnimation("BackConnectedAnimation");
-            if (animation is not null)
-            {
-                animation.Configuration = new DirectConnectedAnimationConfiguration();
-                await gridView.TryStartConnectedAnimationAsync(
-                    animation,
-                    Data.SelectedLocalAlbum,
-                    "CoverBorder"
-                );
-            }
             gridView.Focus(FocusState.Programmatic);
         }
         _isInitialized = true;
@@ -98,8 +86,6 @@ public sealed partial class LocalAlbumsPage : Page
     {
         if (e.ClickedItem is LocalAlbumInfo info)
         {
-            if (GetCoverBorder(AlbumGridView, info) is { } border)
-                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalAlbum = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalAlbumDetailPage),
@@ -160,8 +146,6 @@ public sealed partial class LocalAlbumsPage : Page
     {
         if (sender is FrameworkElement { DataContext: LocalAlbumInfo info })
         {
-            if (GetCoverBorder(AlbumGridView, info) is { } border)
-                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalAlbum = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalAlbumDetailPage),
@@ -181,8 +165,4 @@ public sealed partial class LocalAlbumsPage : Page
 
     private void SelectButton_Click(object sender, RoutedEventArgs e) { }
 
-    private static Border? GetCoverBorder(ListViewBase view, object item) =>
-        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
-            ? root.FindName("CoverBorder") as Border
-            : null;
 }

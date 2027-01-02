@@ -77,18 +77,6 @@ public sealed partial class LocalArtistsPage : Page
         {
             gridView.ScrollIntoView(Data.SelectedLocalArtist, ScrollIntoViewAlignment.Leading);
             gridView.UpdateLayout();
-            var animation = ConnectedAnimationService
-                .GetForCurrentView()
-                .GetAnimation("BackConnectedAnimation");
-            if (animation is not null)
-            {
-                animation.Configuration = new DirectConnectedAnimationConfiguration();
-                await gridView.TryStartConnectedAnimationAsync(
-                    animation,
-                    Data.SelectedLocalArtist,
-                    "CoverBorder"
-                );
-            }
             gridView.Focus(FocusState.Programmatic);
         }
         _isInitialized = true;
@@ -98,8 +86,6 @@ public sealed partial class LocalArtistsPage : Page
     {
         if (e.ClickedItem is LocalArtistInfo localArtistInfo)
         {
-            if (GetCoverBorder(ArtistGridView, localArtistInfo) is { } border)
-                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalArtist = localArtistInfo;
             Data.ShellPage!.Navigate(
                 nameof(LocalArtistDetailPage),
@@ -151,8 +137,6 @@ public sealed partial class LocalArtistsPage : Page
     {
         if (sender is FrameworkElement { DataContext: LocalArtistInfo info })
         {
-            if (GetCoverBorder(ArtistGridView, info) is { } border)
-                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalArtist = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalArtistDetailPage),
@@ -164,8 +148,4 @@ public sealed partial class LocalArtistsPage : Page
 
     private void SelectButton_Click(object sender, RoutedEventArgs e) { }
 
-    private static Border? GetCoverBorder(ListViewBase view, object item) =>
-        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
-            ? root.FindName("CoverBorder") as Border
-            : null;
 }
