@@ -234,6 +234,7 @@ public sealed partial class MusicLibrary : ObservableRecipient
         await Task.Run(async () =>
         {
             await _librarySemaphore.WaitAsync();
+            var progressStarted = Environment.TickCount64;
             try
             {
                 _dispatcher.TryEnqueue(() => IsProgressRingActive = true);
@@ -275,6 +276,8 @@ public sealed partial class MusicLibrary : ObservableRecipient
             }
             finally
             {
+                var remainingProgress = 500 - (int)(Environment.TickCount64 - progressStarted);
+                if (remainingProgress > 0) await Task.Delay(remainingProgress);
                 _dispatcher.TryEnqueue(() => IsProgressRingActive = false);
                 _librarySemaphore.Release();
             }
