@@ -14,6 +14,7 @@ http://music.163.com/weapi/djradio/home/today/perfered
 http://music.163.com/weapi/playmode/intelligence/list
 http://music.163.com/weapi/share/friends/resource
 https://api.qijieya.cn/meting/?type=url&id={id}
+https://api.cgpkxia.cn/?type=url&id={id} (fallback)
 https://cyapi.top/API/kugou_music.php?apikey={key}&msg={keywords}
 https://cyapi.top/API/kugou_music.php?apikey={key}&msg={keywords}&id={hash}
 https://cyapi.top/API/qq_music.php?apikey={key}&mid={mid}&type=json

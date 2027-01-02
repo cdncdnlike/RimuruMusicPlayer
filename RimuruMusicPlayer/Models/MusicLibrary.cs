@@ -33,6 +33,10 @@ public sealed partial class MusicLibrary : ObservableRecipient
     /// </summary>
     private bool _isHandlingChange = false;
 
+    private readonly HashSet<string> _excludedSongs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Task _excludedSongsLoaded;
+    private readonly Task _foldersLoaded;
+
     /// <summary>
     /// 音乐文件夹及其子文件夹(临时), 注意不要用HashSet, 因为并行
     /// </summary>
@@ -84,40 +88,81 @@ public sealed partial class MusicLibrary : ObservableRecipient
     public MusicLibrary()
         : base(StrongReferenceMessenger.Default)
     {
-        LoadFoldersAsync();
+        _excludedSongsLoaded = LoadExcludedSongsAsync();
+        _foldersLoaded = LoadFoldersAsync();
     }
 
-    public async void LoadFoldersAsync()
+    private async Task LoadExcludedSongsAsync()
+    {
+        try
+        {
+            var paths = await AppStorage.LocalFolder.ReadAsync<List<string>>("ExcludedSongs");
+            if (paths is not null)
+                foreach (var path in paths) _excludedSongs.Add(Path.GetFullPath(path));
+        }
+        catch (Exception ex) { _logger.ZLogInformation(ex, $"加载已从音乐库移除的歌曲失败"); }
+    }
+
+    public async Task RemoveSongsFromLibraryAsync(IEnumerable<BriefLocalSongInfo> songs)
+    {
+        await _excludedSongsLoaded;
+        await _librarySemaphore.WaitAsync();
+        try
+        {
+            foreach (var song in songs) _excludedSongs.Add(Path.GetFullPath(song.Path));
+            await AppStorage.LocalFolder.SaveAsync("ExcludedSongs", _excludedSongs.ToList());
+        }
+        finally { _librarySemaphore.Release(); }
+        await LoadLibraryAgainAsync();
+    }
+
+    public async Task RestoreSongsInFolderAsync(string folderPath)
+    {
+        await _excludedSongsLoaded;
+        await _librarySemaphore.WaitAsync();
+        try
+        {
+            var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
+            var prefix = folder + Path.DirectorySeparatorChar;
+            var removed = _excludedSongs.RemoveWhere(path =>
+                path.Equals(folder, StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+            if (removed > 0)
+                await AppStorage.LocalFolder.SaveAsync("ExcludedSongs", _excludedSongs.ToList());
+        }
+        finally { _librarySemaphore.Release(); }
+    }
+
+    public async Task LoadFoldersAsync()
     {
         await _librarySemaphore.WaitAsync(); // 防止本函数未执行完就执行 LoadLibraryAsync
-        var folderPaths = await AppStorage.LocalFolder.ReadAsync<List<string>>(
-            "MusicFolders"
-        );
-        if (folderPaths is not null)
+        try
         {
-            foreach (var path in folderPaths)
+            var folderPaths = await AppStorage.LocalFolder.ReadAsync<List<string>>("MusicFolders");
+            if (folderPaths is not null)
             {
-                try
+                foreach (var path in folderPaths)
                 {
-                    if (!Directory.Exists(path))
+                    try
                     {
-                        continue;
+                        if (Directory.Exists(path)) Folders.Add(path);
                     }
-                    Folders.Add(path);
+                    catch (Exception ex) { _logger.ZLogInformation(ex, $"加载音乐文件夹失败：{path}"); }
                 }
-                catch (Exception ex)
-                {
-                    _logger.ZLogInformation(ex, $"加载音乐文件夹失败：{path}");
-                }
+                Data.SettingsViewModel?.EmptyFolderMessageVisibility =
+                    Folders.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
             }
-            Data.SettingsViewModel?.EmptyFolderMessageVisibility =
-                Folders.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         }
-        _librarySemaphore.Release();
+        catch (Exception ex) { _logger.ZLogInformation(ex, $"加载音乐文件夹列表失败"); }
+        finally { _librarySemaphore.Release(); }
     }
+
+    public Task EnsureFoldersLoadedAsync() => _foldersLoaded;
 
     public async Task LoadLibraryAsync()
     {
+        await _excludedSongsLoaded;
+        await _foldersLoaded;
         await Task.Run(async () =>
         {
             await _librarySemaphore.WaitAsync(); // 等待信号量, 只允许一个线程访问此函数
@@ -127,7 +172,7 @@ public sealed partial class MusicLibrary : ObservableRecipient
                 Artists.Clear();
                 Albums.Clear();
                 var (needRescan, libraryData) = await FileManager.LoadLibraryDataAsync(Folders);
-                if (!needRescan)
+                if (!needRescan && _excludedSongs.Count == 0)
                 {
                     Songs = libraryData.Songs;
                     Albums = libraryData.Albums;
@@ -184,6 +229,8 @@ public sealed partial class MusicLibrary : ObservableRecipient
 
     public async Task LoadLibraryAgainAsync()
     {
+        await _excludedSongsLoaded;
+        await _foldersLoaded;
         await Task.Run(async () =>
         {
             await _librarySemaphore.WaitAsync();
@@ -238,36 +285,34 @@ public sealed partial class MusicLibrary : ObservableRecipient
     {
         try
         {
-            var entries = await folder.GetItemsAsync();
             var loadMusicTasks = new List<Task>();
 
-            // 先分配扫描子文件夹的任务
-            foreach (var subFolder in entries.OfType<StorageFolder>())
+            // Use the filesystem enumeration after the picker has returned a path.
+            // StorageFolder.GetItemsAsync can return before all items are available on
+            // some non-library locations, which made a newly added folder look empty.
+            foreach (var subFolderPath in Directory.EnumerateDirectories(folder.Path))
             {
-                if (_musicFolders.TryAdd(subFolder.Path, 0))
+                if (_musicFolders.TryAdd(subFolderPath, 0))
                 {
-                    var subfoldername = $"{foldername}/{subFolder.DisplayName}";
-                    loadMusicTasks.Add(LoadMusicAsync(subFolder, subfoldername));
+                    var subfoldername = $"{foldername}/{Path.GetFileName(subFolderPath)}";
+                    loadMusicTasks.Add(LoadMusicPathAsync(subFolderPath, subfoldername));
                 }
             }
 
-            // 同时处理当前文件夹的文件
-            var supportedFiles = entries
-                .AsValueEnumerable()
-                .OfType<StorageFile>()
-                .Where(file => Data.SupportedAudioTypes.Contains(file.FileType.ToLower()));
-
-            foreach (var file in supportedFiles)
+            foreach (var filePath in Directory.EnumerateFiles(folder.Path))
             {
-                var briefLocalSongInfo = new BriefLocalSongInfo(file.Path, foldername);
-                if (!briefLocalSongInfo.IsPlayAvailable)
+                try
                 {
-                    continue;
+                    if (!Data.SupportedAudioTypes.Contains(Path.GetExtension(filePath).ToLowerInvariant())) continue;
+                    if (_excludedSongs.Contains(Path.GetFullPath(filePath))) continue;
+                    var briefLocalSongInfo = new BriefLocalSongInfo(filePath, foldername);
+                    if (!briefLocalSongInfo.IsPlayAvailable) continue;
+                    Songs.Add(briefLocalSongInfo);
+                    _musicGenres.TryAdd(briefLocalSongInfo.GenreStr, 0);
+                    UpdateAlbumInfo(briefLocalSongInfo);
+                    UpdateArtistInfo(briefLocalSongInfo);
                 }
-                Songs.Add(briefLocalSongInfo);
-                _musicGenres.TryAdd(briefLocalSongInfo.GenreStr, 0);
-                UpdateAlbumInfo(briefLocalSongInfo);
-                UpdateArtistInfo(briefLocalSongInfo);
+                catch (Exception ex) { _logger.ZLogInformation(ex, $"跳过无法读取的音乐文件: {filePath}"); }
             }
 
             // 等待所有子文件夹的扫描任务完成
@@ -276,6 +321,19 @@ public sealed partial class MusicLibrary : ObservableRecipient
         catch (Exception ex)
         {
             _logger.ZLogInformation(ex, $"加载音乐文件失败: {folder.Path}");
+        }
+    }
+
+    private async Task LoadMusicPathAsync(string path, string foldername)
+    {
+        try
+        {
+            var folder = await StorageFolder.GetFolderFromPathAsync(path);
+            await LoadMusicAsync(folder, foldername);
+        }
+        catch (Exception ex)
+        {
+            _logger.ZLogInformation(ex, $"加载音乐子文件夹失败: {path}");
         }
     }
 

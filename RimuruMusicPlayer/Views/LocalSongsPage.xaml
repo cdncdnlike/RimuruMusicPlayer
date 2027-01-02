@@ -93,6 +93,10 @@
                                         Click="SelectButton_Click"
                                         Icon="{ui:FontIcon FontFamily={StaticResource UntamedFontFamily},
                                                            Glyph=&#xEA20;}"/>
+                        <MenuFlyoutItem x:Uid="Songs_RemoveFromLibrary"
+                                        Click="RemoveFromLibraryButton_Click"
+                                        Icon="{ui:FontIcon FontFamily={StaticResource UntamedFontFamily},
+                                                           Glyph=&#xE74D;}"/>
                     </MenuFlyout>
                 </Grid.ContextFlyout>
                 <Grid.ColumnDefinitions>
@@ -107,7 +111,8 @@
                 </Grid.ColumnDefinitions>
                 <CheckBox x:Name="ItemCheckBox"
                           Grid.Column="0"
-                          IsThreeState="False" Visibility="Collapsed"/>
+                          IsThreeState="False" Visibility="Collapsed"
+                          Checked="ItemCheckBox_Changed" Unchecked="ItemCheckBox_Changed"/>
                 <Button x:Name="PlayButton" x:Uid="Songs_PlayButton"
                         Grid.Column="1"
                         Click="PlayButton_Click"
@@ -214,6 +219,9 @@
             </Button>
             <StackPanel Grid.Column="2"
                         Orientation="Horizontal" Spacing="16">
+                <Button x:Name="SelectAllButton" Click="SelectAllButton_Click"/>
+                <Button x:Name="RemoveSelectedButton" x:Uid="Songs_RemoveSelected"
+                        Visibility="Collapsed" Click="RemoveSelectedButton_Click"/>
                 <Button Background="Transparent" BorderBrush="Transparent">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <TextBlock x:Uid="Songs_SortByChosen"/>
@@ -272,7 +280,8 @@
                           ItemClick="{x:Bind ViewModel.SongListView_ItemClick}"
                           ItemTemplate="{StaticResource SongListViewTemplate}"
                           ItemsSource="{x:Bind ViewModel.GetSongListViewSource(GroupedSongList.View, ViewModel.NotGroupedSongList), Mode=OneWay}"
-                          SelectionMode="None"
+                          SelectionMode="Extended"
+                          SelectionChanged="SongListView_SelectionChanged"
                           Visibility="{x:Bind ViewModel.GetSongListViewVisibility(ViewModel.IsProgressRingActive), Mode=OneWay}">
                     <interactivity:Interaction.Behaviors>
                         <helper:AlternatingListViewBehavior AlternateBackground="{ThemeResource AlternateBackgroundBrush}"

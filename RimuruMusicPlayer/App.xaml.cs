@@ -87,7 +87,7 @@ public sealed partial class App : Application
                             Timeout = Timeout.InfiniteTimeSpan,
                             MaxResponseContentBufferSize = 8 * 1024 * 1024,
                         },
-                        OnlineTrackService.ReadCyApiKey
+                        OnlineTrackService.GetEmbeddedCyApiKey
                     ));
 
                     // Views and ViewModels

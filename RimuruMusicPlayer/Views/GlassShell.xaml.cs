@@ -26,7 +26,6 @@ public sealed partial class GlassShell : UserControl
         Search.TextChanged += owner.ShellSearch_TextChanged;
         Search.QuerySubmitted += owner.OnlineSearch_QuerySubmitted;
         GlassMaterial.Connect(NavigationGlass, 23, 12);
-        GlassMaterial.Connect(LibrarySurface, 28, 18);
         SizeChanged += (_, _) => LayoutHeader();
         var nav = owner.GetNavigationView();
         NavigationViewItem Item(int i) => (NavigationViewItem)nav.MenuItems[i];
@@ -99,7 +98,6 @@ public sealed partial class GlassShell : UserControl
         var frame = _owner.GetFrame();
         Back.IsEnabled = frame.CanGoBack;
         var onStage = args.Content is GlassHomePage;
-        LibrarySurface.Visibility = onStage || args.Content is SettingsPage ? Visibility.Collapsed : Visibility.Visible;
         PageTint.Visibility = onStage ? Visibility.Collapsed : Visibility.Visible;
         TopBar.RequestedTheme = onStage ? ElementTheme.Dark : ElementTheme.Default;
         LayoutHeader();

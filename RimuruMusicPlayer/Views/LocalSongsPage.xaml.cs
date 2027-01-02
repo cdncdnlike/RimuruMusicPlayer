@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using RimuruMusicPlayer.Contracts.Models;
 using RimuruMusicPlayer.Controls;
+using RimuruMusicPlayer.Helpers;
 using RimuruMusicPlayer.Messages;
 using RimuruMusicPlayer.Models;
 using RimuruMusicPlayer.ViewModels;
@@ -21,6 +22,7 @@ public sealed partial class LocalSongsPage : Page, IRecipient<ScrollToSongMessag
         ViewModel = App.GetService<LocalSongsViewModel>();
         StrongReferenceMessenger.Default.Register(this);
         InitializeComponent();
+        SelectAllButton.Content = "Songs_SelectAll".GetLocalized();
     }
 
     private void LocalSongsPage_Unloaded(object sender, RoutedEventArgs e)
@@ -119,7 +121,7 @@ public sealed partial class LocalSongsPage : Page, IRecipient<ScrollToSongMessag
         var grid = sender as Grid;
         var checkBox = grid?.FindName("ItemCheckBox") as CheckBox;
         var playButton = grid?.FindName("PlayButton") as Button;
-        checkBox?.Visibility = Visibility.Collapsed;
+        if (checkBox is not null) checkBox.Visibility = checkBox.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         playButton?.Visibility = Visibility.Collapsed;
     }
 
@@ -196,5 +198,77 @@ public sealed partial class LocalSongsPage : Page, IRecipient<ScrollToSongMessag
         }
     }
 
-    private void SelectButton_Click(object sender, RoutedEventArgs e) { }
+    private void SelectButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: BriefLocalSongInfo song })
+            SongListView.SelectedItems.Add(song);
+    }
+
+    private void ItemCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: BriefLocalSongInfo song } checkBox) return;
+        if (checkBox.IsChecked == true && !SongListView.SelectedItems.Contains(song))
+            SongListView.SelectedItems.Add(song);
+        else if (checkBox.IsChecked != true && SongListView.SelectedItems.Contains(song))
+            SongListView.SelectedItems.Remove(song);
+    }
+
+    private void SongListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        foreach (var item in e.AddedItems.Concat(e.RemovedItems).OfType<BriefLocalSongInfo>())
+        {
+            if (SongListView.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
+                && root.FindName("ItemCheckBox") is CheckBox checkBox)
+                checkBox.IsChecked = e.AddedItems.Contains(item);
+        }
+        RemoveSelectedButton.Visibility = SongListView.SelectedItems.Count > 0
+            ? Visibility.Visible : Visibility.Collapsed;
+        SelectAllButton.Content = SongListView.Items.Count > 0
+            && SongListView.SelectedItems.Count == SongListView.Items.Count
+            ? "Songs_ClearSelection".GetLocalized()
+            : "Songs_SelectAll".GetLocalized();
+    }
+
+    private void SelectAllButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SongListView.Items.Count > 0 && SongListView.SelectedItems.Count == SongListView.Items.Count)
+            SongListView.SelectedItems.Clear();
+        else
+            SongListView.SelectAll();
+    }
+
+    private async void RemoveSelectedButton_Click(object sender, RoutedEventArgs e)
+    {
+        var songs = SongListView.SelectedItems.OfType<BriefLocalSongInfo>().DistinctBy(song => song.Path).ToArray();
+        if (songs.Length == 0) return;
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Songs_RemoveSelectedDialogTitle".GetLocalized(),
+            Content = "Songs_RemoveSelectedDialogContent".GetLocalizedWithReplace("{count}", songs.Length.ToString()),
+            PrimaryButtonText = "Songs_RemoveSelectedDialogPrimary".GetLocalized(),
+            CloseButtonText = "Songs_RemoveSelectedDialogClose".GetLocalized(),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        await Data.MusicLibrary.RemoveSongsFromLibraryAsync(songs);
+    }
+
+    private async void RemoveFromLibraryButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: BriefLocalSongInfo clicked }) return;
+        var selected = SongListView.SelectedItems.OfType<BriefLocalSongInfo>().ToArray();
+        var songs = selected.Contains(clicked) ? selected : [clicked];
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Songs_RemoveSelectedDialogTitle".GetLocalized(),
+            Content = "Songs_RemoveSelectedDialogContent".GetLocalizedWithReplace("{count}", songs.Length.ToString()),
+            PrimaryButtonText = "Songs_RemoveSelectedDialogPrimary".GetLocalized(),
+            CloseButtonText = "Songs_RemoveSelectedDialogClose".GetLocalized(),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        await Data.MusicLibrary.RemoveSongsFromLibraryAsync(songs);
+    }
 }

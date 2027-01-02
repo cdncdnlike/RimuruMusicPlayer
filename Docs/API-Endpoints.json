@@ -2217,6 +2217,12 @@
     },
     {
       "method": "GET",
+      "url": "https://api.cgpkxia.cn/?type=url&id={id}",
+      "definition": "RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs:16",
+      "usage": "网易云 · 歌曲文件解析（首选接口不可用时回退）"
+    },
+    {
+      "method": "GET",
       "url": "https://cyapi.top/API/qq_music.php?apikey={key}&msg={keywords}&num=30&type=json",
       "definition": "RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs:94",
       "usage": "QQ 音乐 · 歌曲搜索"

@@ -11,20 +11,19 @@ namespace RimuruMusicPlayer.OnlineAPIs.CloudMusicAPI;
 internal sealed class OnlineTrackService(HttpClient client, Func<string?> cyApiKey)
 {
     private const string NetEase = "https://zm.wwoyun.cn";
-    private const string Media = "https://api.qijieya.cn/meting/?type=url&id=";
+    private static readonly Uri[] MediaEndpoints =
+    [
+        new("https://api.qijieya.cn/meting/?type=url&id="),
+        new("https://api.cgpkxia.cn/?type=url&id="),
+    ];
     private const string Qq = "https://cyapi.top/API/qq_music.php";
     private const string Kugou = "https://cyapi.top/API/kugou_music.php";
-    // Keep the original setting name: both services use the same cyapi.top account.
-    internal const string KeyName = "RIMURU_QQ_API_KEY";
+    // The publisher supplied this key for the public build; do not read environment variables.
+    private const string CyApiKey = "62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4";
 
     // An IDE or launcher opened before setup may still have an old environment block.
-    internal static string? ReadCyApiKey()
-    {
-        var value = Environment.GetEnvironmentVariable(KeyName);
-        return string.IsNullOrWhiteSpace(value)
-            ? Environment.GetEnvironmentVariable(KeyName, EnvironmentVariableTarget.User)
-            : value;
-    }
+    internal static string GetEmbeddedCyApiKey()
+        => CyApiKey;
 
     public bool HasCyApiKey => !string.IsNullOrWhiteSpace(cyApiKey());
 
@@ -180,8 +179,29 @@ internal sealed class OnlineTrackService(HttpClient client, Func<string?> cyApiK
 
     private async Task<string> ResolveMediaAsync(long id)
     {
-        var endpoint = new Uri(Media + id);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        Exception? lastError = null;
+        for (var index = 0; index < MediaEndpoints.Length; index++)
+        {
+            var baseEndpoint = MediaEndpoints[index];
+            var endpoint = new Uri(baseEndpoint.AbsoluteUri + id);
+            try
+            {
+                var resolved = await ResolveMediaEndpointAsync(endpoint, index == 0 ? 5 : 12);
+                if (resolved.Length > 0) return resolved;
+                lastError = new InvalidDataException("Media endpoint returned no playable URL");
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidDataException or OperationCanceledException)
+            {
+                lastError = ex;
+            }
+        }
+
+        throw new HttpRequestException("All NetEase media endpoints failed", lastError);
+    }
+
+    private async Task<string> ResolveMediaEndpointAsync(Uri endpoint, int timeoutSeconds)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
         using var response = await client.GetAsync(endpoint, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308)
         {

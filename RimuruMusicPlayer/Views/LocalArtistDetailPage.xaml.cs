@@ -623,14 +623,8 @@ public sealed partial class LocalArtistDetailPage : Page
             var localAlbumInfo = Data.MusicLibrary.Albums[info.Name];
             if (localAlbumInfo is not null)
             {
-                var grid = (Grid)
-                    (
-                        (ContentControl)AlbumGridView.ContainerFromItem(e.ClickedItem)
-                    ).ContentTemplateRoot;
-                var border = (Border)grid.Children[1];
-                ConnectedAnimationService
-                    .GetForCurrentView()
-                    .PrepareToAnimate("ForwardConnectedAnimation", border);
+                if (GetCoverBorder(AlbumGridView, info) is { } border)
+                    ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
                 Data.SelectedLocalAlbum = localAlbumInfo;
                 Data.ShellPage!.Navigate(
                     nameof(LocalAlbumDetailPage),
@@ -696,12 +690,8 @@ public sealed partial class LocalArtistDetailPage : Page
             var localAlbumInfo = Data.MusicLibrary.Albums[info.Name];
             if (localAlbumInfo is not null)
             {
-                var grid = (Grid)
-                    ((ContentControl)AlbumGridView.ContainerFromItem(info)).ContentTemplateRoot;
-                var border = (Border)grid.Children[1];
-                ConnectedAnimationService
-                    .GetForCurrentView()
-                    .PrepareToAnimate("ForwardConnectedAnimation", border);
+                if (GetCoverBorder(AlbumGridView, info) is { } border)
+                    ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
                 Data.SelectedLocalAlbum = localAlbumInfo;
                 Data.ShellPage!.Navigate(
                     nameof(LocalAlbumDetailPage),
@@ -713,4 +703,9 @@ public sealed partial class LocalArtistDetailPage : Page
     }
 
     private void AlbumGridViewSelectButton_Click(object sender, RoutedEventArgs e) { }
+
+    private static Border? GetCoverBorder(ListViewBase view, object item) =>
+        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
+            ? root.FindName("CoverBorder") as Border
+            : null;
 }

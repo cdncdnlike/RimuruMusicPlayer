@@ -1,11 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using RimuruMusicPlayer.Contracts.Services;
+using RimuruMusicPlayer.Helpers;
 using RimuruMusicPlayer.Messages;
 using RimuruMusicPlayer.Models;
+using RimuruMusicPlayer.Services;
 using ZLinq;
 
 namespace RimuruMusicPlayer.ViewModels;
@@ -15,6 +18,7 @@ public sealed partial class MusicLibraryViewModel
         IRecipient<HaveMusicMessage>,
         IDisposable
 {
+    private readonly ILogger _logger = LoggingService.CreateLogger<MusicLibraryViewModel>();
     private readonly ILocalSettingsService _localSettingsService =
         App.GetService<ILocalSettingsService>();
 
@@ -60,26 +64,31 @@ public sealed partial class MusicLibraryViewModel
 
     public async void PickMusicFolderButton_Click(object sender, RoutedEventArgs _)
     {
-        (sender as Button)!.IsEnabled = false;
-        var openPicker = new FolderPicker(App.MainWindow!.AppWindow.Id)
+        if (sender is not Button button) return;
+        button.IsEnabled = false;
+        try
         {
-            SuggestedStartLocation = PickerLocationId.MusicLibrary,
-        };
-        var folder = await openPicker.PickSingleFolderAsync();
-        if (
-            folder is not null
-            && !Data.MusicLibrary.Folders.AsValueEnumerable().Contains(folder.Path)
-        )
-        {
+            var picker = new FolderPicker(App.MainWindow!.AppWindow.Id)
+            {
+                SuggestedStartLocation = PickerLocationId.MusicLibrary,
+                CommitButtonText = "Settings_AddFolderToMusic".GetLocalized(),
+            };
+            var folder = await picker.PickSingleFolderAsync();
+            if (folder is null) return;
+            await Data.MusicLibrary.EnsureFoldersLoadedAsync();
+            await Data.MusicLibrary.RestoreSongsInFolderAsync(folder.Path);
             NoMusicControlVisibility = Visibility.Collapsed;
             HaveMusicControlVisibility = Visibility.Collapsed;
             IsProgressRingActive = true;
-            Data.MusicLibrary.Folders.Add(folder.Path);
-            await SettingsViewModel.SaveFoldersAsync();
+            if (!Data.MusicLibrary.Folders.Contains(folder.Path, StringComparer.OrdinalIgnoreCase))
+            {
+                Data.MusicLibrary.Folders.Add(folder.Path);
+                await SettingsViewModel.SaveFoldersAsync();
+            }
             await Data.MusicLibrary.LoadLibraryAgainAsync();
-            IsProgressRingActive = false;
         }
-        (sender as Button)!.IsEnabled = true;
+        catch (Exception ex) { _logger.LogError(ex, "添加音乐文件夹失败"); }
+        finally { button.IsEnabled = true; IsProgressRingActive = false; }
     }
 
     public async Task<int> LoadSelectionBarSelectedIndex()

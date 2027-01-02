@@ -531,6 +531,26 @@
   <data name="Songs_Select.Text" xml:space="preserve">
     <value>选择</value>
   </data>
+  <data name="Songs_RemoveSelected.Content" xml:space="preserve">
+    <value>从音乐库移除</value>
+  </data>
+  <data name="Songs_SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="Songs_ClearSelection" xml:space="preserve"><value>取消全选</value></data>
+  <data name="Songs_RemoveFromLibrary.Text" xml:space="preserve">
+    <value>从音乐库移除</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogTitle" xml:space="preserve">
+    <value>从音乐库移除歌曲？</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogContent" xml:space="preserve">
+    <value>要从音乐库移除所选的 {count} 首歌曲吗？不会删除磁盘上的原文件。</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogPrimary" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogClose" xml:space="preserve">
+    <value>取消</value>
+  </data>
   <data name="PlayQueue_Remove.Text" xml:space="preserve">
     <value>删除</value>
   </data>
@@ -1138,7 +1158,7 @@
     <value>QQ 音乐和酷狗需要 API 密钥</value>
   </data>
   <data name="Home_CyApiKeyHint" xml:space="preserve">
-    <value>请设置用户环境变量 RIMURU_QQ_API_KEY，填入你在 cyapi.top 申请的密钥，然后重新启动播放器。</value>
+    <value>内置 cyapi.top 密钥不可用，请稍后重试或联系维护者更新。</value>
   </data>
   <data name="Home_CyApiRetry" xml:space="preserve">
     <value>请检查网络连接和 cyapi.top 密钥后重试。</value>

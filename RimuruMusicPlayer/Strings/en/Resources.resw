@@ -531,6 +531,26 @@
   <data name="Songs_Select.Text" xml:space="preserve">
     <value>Select</value>
   </data>
+  <data name="Songs_RemoveSelected.Content" xml:space="preserve">
+    <value>Remove from library</value>
+  </data>
+  <data name="Songs_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Songs_ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Songs_RemoveFromLibrary.Text" xml:space="preserve">
+    <value>Remove from library</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogTitle" xml:space="preserve">
+    <value>Remove songs from library?</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogContent" xml:space="preserve">
+    <value>Remove {count} selected song(s) from this library? The original files will not be deleted.</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogPrimary" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Songs_RemoveSelectedDialogClose" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="PlayQueue_Remove.Text" xml:space="preserve">
     <value>Remove</value>
   </data>
@@ -1138,7 +1158,7 @@
     <value>QQ Music and Kugou require an API key</value>
   </data>
   <data name="Home_CyApiKeyHint" xml:space="preserve">
-    <value>Set the user environment variable RIMURU_QQ_API_KEY to your own cyapi.top key and restart the player.</value>
+    <value>The built-in cyapi.top key is unavailable. Try again later or contact the maintainer.</value>
   </data>
   <data name="Home_CyApiRetry" xml:space="preserve">
     <value>Check your connection and cyapi.top key, then try again.</value>

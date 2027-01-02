@@ -531,6 +531,8 @@
   <data name="Songs_Select.Text" xml:space="preserve">
     <value>選擇</value>
   </data>
+  <data name="Songs_SelectAll" xml:space="preserve"><value>全選</value></data>
+  <data name="Songs_ClearSelection" xml:space="preserve"><value>取消全選</value></data>
   <data name="PlayQueue_Remove.Text" xml:space="preserve">
     <value>刪除</value>
   </data>
@@ -1138,7 +1140,7 @@
     <value>QQ 音樂和酷狗需要 API 金鑰</value>
   </data>
   <data name="Home_CyApiKeyHint" xml:space="preserve">
-    <value>請設定使用者環境變數 RIMURU_QQ_API_KEY，填入你的 cyapi.top 金鑰並重新啟動播放器。</value>
+    <value>內建 cyapi.top 金鑰無法使用，請稍後重試或聯絡維護者更新。</value>
   </data>
   <data name="Home_CyApiRetry" xml:space="preserve">
     <value>請檢查網路連線及 cyapi.top 金鑰。</value>

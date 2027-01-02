@@ -12,13 +12,14 @@
 |---|---|---|
 | 网易云 · 歌曲详情 | `https://zm.wwoyun.cn/song/detail?ids={ids}` | [OnlineTrackService.cs:155](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L155) |
 | 网易云 · 歌词和译文 | `https://zm.wwoyun.cn/lyric?id={id}` | [OnlineTrackService.cs:177](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L177) |
-| 网易云 · 歌曲文件解析 | `https://api.qijieya.cn/meting/?type=url&id={id}` | [OnlineTrackService.cs:183](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L183) |
+| 网易云 · 歌曲文件解析（首选） | `https://api.qijieya.cn/meting/?type=url&id={id}` | [OnlineTrackService.cs:180](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L180) |
+| 网易云 · 歌曲文件解析（首选不可用时回退） | `https://api.cgpkxia.cn/?type=url&id={id}` | [OnlineTrackService.cs:14](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L14) |
 | QQ 音乐 · 歌曲搜索 | `https://cyapi.top/API/qq_music.php?apikey={key}&msg={keywords}&num=30&type=json` | [OnlineTrackService.cs:94](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L94) |
 | QQ 音乐 · 单曲详情、歌词及文件地址 | `https://cyapi.top/API/qq_music.php?apikey={key}&mid={mid}&type=json` | [OnlineTrackService.cs:299](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L299) |
 | 酷狗 · 歌曲搜索 | `https://cyapi.top/API/kugou_music.php?apikey={key}&msg={keywords}` | [OnlineTrackService.cs:66](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L66) |
 | 酷狗 · 单曲详情、歌词及文件地址 | `https://cyapi.top/API/kugou_music.php?apikey={key}&msg={keywords}&id={hash}` | [OnlineTrackService.cs:269](../RimuruMusicPlayer/OnlineAPIs/CloudMusicAPI/OnlineTrackService.cs#L269) |
 
-**QQ 音乐和酷狗共用配置**：在 Windows「编辑账户的环境变量」中新增用户变量 `RIMURU_QQ_API_KEY`，值填你自己的 cyapi.top 密钥。完全退出并重新启动播放器；若使用 Visual Studio 调试，需重新启动 Visual Studio。密钥只发送到该服务，请勿将其提交到仓库、日志或反馈。QQ 音乐和酷狗均支持歌曲搜索与单曲详情，不提供独立的专辑、歌手或歌单搜索。
+**QQ 音乐和酷狗共用 cyapi.top 密钥**：当前版本将维护者提供的密钥编译在程序中，不读取环境变量。密钥会随源码公开，并可从程序中提取，因此应将其视为已公开。QQ 音乐和酷狗均支持歌曲搜索与单曲详情，不提供独立的专辑、歌手或歌单搜索。
 
 `ids` 为网易云数值 ID 列表，`mid` 为 QQ 歌曲原始字符串标识。酷狗 `hash` 为搜索返回的 `id`，`keywords` 为当时的搜索关键词。两个 cyapi.top 接口的单次超时为 100 秒，切换乐库或重新搜索会取消未完成的搜索。获取详情不会请求网易云音频文件，点播时才解析媒体地址。空地址和指回解析器的重定向会被拒绝。无密钥、无权限、接口失效或音频地址为空均与搜索结果是否正常无关。
 

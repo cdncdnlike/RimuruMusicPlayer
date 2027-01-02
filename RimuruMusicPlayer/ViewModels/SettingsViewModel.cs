@@ -322,25 +322,31 @@ public sealed partial class SettingsViewModel
 
     public async void PickMusicFolderButton_Click(object sender, RoutedEventArgs _)
     {
-        (sender as Button)!.IsEnabled = false;
-        var openPicker = new FolderPicker(App.MainWindow!.AppWindow.Id)
+        if (sender is not Button button) return;
+        button.IsEnabled = false;
+        try
         {
-            SuggestedStartLocation = PickerLocationId.MusicLibrary,
-            CommitButtonText = "Settings_AddFolderToMusic".GetLocalized(),
-        };
-        var folder = await openPicker.PickSingleFolderAsync();
-        if (
-            folder is not null
-            && !Data.MusicLibrary.Folders.AsValueEnumerable().Contains(folder.Path)
-        )
-        {
-            Data.MusicLibrary.Folders.Add(folder.Path);
-            EmptyFolderMessageVisibility =
-                Data.MusicLibrary.Folders.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-            await SaveFoldersAsync();
-            await Data.MusicLibrary.LoadLibraryAgainAsync(); // 重新加载音乐库
+            var picker = new FolderPicker(App.MainWindow!.AppWindow.Id)
+            {
+                SuggestedStartLocation = PickerLocationId.MusicLibrary,
+                CommitButtonText = "Settings_AddFolderToMusic".GetLocalized(),
+            };
+            var folder = await picker.PickSingleFolderAsync();
+            if (folder is null) return;
+            await Data.MusicLibrary.EnsureFoldersLoadedAsync();
+            await Data.MusicLibrary.RestoreSongsInFolderAsync(folder.Path);
+            if (!Data.MusicLibrary.Folders.Contains(folder.Path, StringComparer.OrdinalIgnoreCase))
+            {
+                Data.MusicLibrary.Folders.Add(folder.Path);
+                await SaveFoldersAsync();
+            }
+            EmptyFolderMessageVisibility = Data.MusicLibrary.Folders.Count > 0
+                ? Visibility.Collapsed : Visibility.Visible;
+            // Rescan even when the folder was already registered: it may have been unreadable before.
+            await Data.MusicLibrary.LoadLibraryAgainAsync();
         }
-        (sender as Button)!.IsEnabled = true;
+        catch (Exception ex) { LoggingService.CreateLogger<SettingsViewModel>().LogError(ex, "添加音乐文件夹失败"); }
+        finally { button.IsEnabled = true; }
     }
 
     public async void RemoveMusicFolder(string folder)

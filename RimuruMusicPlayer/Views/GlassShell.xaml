@@ -60,10 +60,7 @@
                 </AutoSuggestBox>
                 <Grid x:Name="Handle" Grid.Column="2" Margin="312,0,0,0" Background="Transparent"/>
             </Grid>
-            <Border Grid.Row="1" x:Name="LibrarySurface" CornerRadius="28" Style="{StaticResource GlassPane}" IsHitTestVisible="False" Visibility="Collapsed">
-                <Border CornerRadius="28" Background="Transparent"/>
-            </Border>
-            <Grid x:Name="PageHost" Grid.Row="1" CornerRadius="26"/>
+            <Grid x:Name="PageHost" Grid.Row="1" CornerRadius="0"/>
         </Grid>
     </Grid>
 </UserControl>

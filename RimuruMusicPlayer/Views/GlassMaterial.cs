@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Dispatching;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 #if LIQUID_GLASS
 using LiquidGlassWinUI;
 using RimuruMusicPlayer.Services;
@@ -15,6 +16,21 @@ namespace RimuruMusicPlayer.Views;
 
 internal static class GlassMaterial
 {
+    private sealed class RadiusState { internal double Value; }
+    private static readonly ConditionalWeakTable<Border, RadiusState> RadiusStates = new();
+
+    internal static void SetRadius(Border surface, double radius)
+    {
+        RadiusStates.GetValue(surface, _ => new RadiusState()).Value = radius;
+#if LIQUID_GLASS
+        if (surface.Background is LiquidGlassBrush brush)
+        {
+            var side = Math.Min(surface.ActualWidth, surface.ActualHeight);
+            if (side > 0) brush.ShapeRadius = Math.Min(1, 2 * radius / side);
+        }
+#endif
+    }
+
 #if LIQUID_GLASS
     private sealed record PendingSurface(Border Surface, Action Connect);
     private static readonly Queue<PendingSurface> Pending = new();
@@ -93,6 +109,8 @@ internal static class GlassMaterial
     internal static void Connect(Border surface, double radius, double thickness)
     {
 #if LIQUID_GLASS
+        var radiusState = RadiusStates.GetValue(surface, _ => new RadiusState());
+        radiusState.Value = radius;
         var accessibility = new AccessibilitySettings();
         var settings = new UISettings();
         var queued = false;
@@ -122,7 +140,7 @@ internal static class GlassMaterial
                         GlareConvergence = 85, GlareHardness = 16, GlareRange = 32,
                     };
                     var side = Math.Min(surface.ActualWidth, surface.ActualHeight);
-                    if (side > 0) brush.ShapeRadius = Math.Min(1, 2 * radius / side);
+                    if (side > 0) brush.ShapeRadius = Math.Min(1, 2 * radiusState.Value / side);
                     surface.Background = brush;
                     surface.BorderThickness = new Thickness(0);
                     surface.DispatcherQueue.TryEnqueue(() =>
@@ -151,7 +169,7 @@ internal static class GlassMaterial
         surface.SizeChanged += (_, _) =>
         {
             var side = Math.Min(surface.ActualWidth, surface.ActualHeight);
-            if (brush != null && side > 0) brush.ShapeRadius = Math.Min(1, 2 * radius / side);
+            if (brush != null && side > 0) brush.ShapeRadius = Math.Min(1, 2 * radiusState.Value / side);
         };
         surface.PointerMoved += (_, e) =>
         {

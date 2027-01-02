@@ -98,14 +98,8 @@ public sealed partial class LocalAlbumsPage : Page
     {
         if (e.ClickedItem is LocalAlbumInfo info)
         {
-            var grid = (Grid)
-                (
-                    (ContentControl)AlbumGridView.ContainerFromItem(e.ClickedItem)
-                ).ContentTemplateRoot;
-            var border = (Border)grid.Children[1];
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("ForwardConnectedAnimation", border);
+            if (GetCoverBorder(AlbumGridView, info) is { } border)
+                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalAlbum = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalAlbumDetailPage),
@@ -166,12 +160,8 @@ public sealed partial class LocalAlbumsPage : Page
     {
         if (sender is FrameworkElement { DataContext: LocalAlbumInfo info })
         {
-            var grid = (Grid)
-                ((ContentControl)AlbumGridView.ContainerFromItem(info)).ContentTemplateRoot;
-            var border = (Border)grid.Children[1];
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("ForwardConnectedAnimation", border);
+            if (GetCoverBorder(AlbumGridView, info) is { } border)
+                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalAlbum = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalAlbumDetailPage),
@@ -190,4 +180,9 @@ public sealed partial class LocalAlbumsPage : Page
     }
 
     private void SelectButton_Click(object sender, RoutedEventArgs e) { }
+
+    private static Border? GetCoverBorder(ListViewBase view, object item) =>
+        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
+            ? root.FindName("CoverBorder") as Border
+            : null;
 }

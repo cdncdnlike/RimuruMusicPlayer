@@ -12,7 +12,7 @@ public sealed partial class GlassDock : UserControl
     {
         Player = player;
         InitializeComponent();
-        GlassMaterial.Connect(TransportGlass, 43, 16);
+        GlassMaterial.Connect(TransportGlass, 0, 16);
         Artwork.ContextFlyout = song;
         More.Flyout = more;
         Player.ConnectSeek(Seek);
@@ -27,15 +27,17 @@ public sealed partial class GlassDock : UserControl
         return $"{current.ToString(format)}  /  {total.ToString(format)}";
     }
 
-    private bool _onStage;
+    private bool? _onStage;
     internal void SetStage(bool active)
     {
         if (_onStage == active) return;
         _onStage = active;
         RequestedTheme = active ? ElementTheme.Dark : ElementTheme.Default;
+        var radius = active ? 43d : 0d;
         TransportGlass.MaxWidth = active ? 700 : double.PositiveInfinity;
-        TransportGlass.Margin = active ? new Thickness(12, 12, 12, 19) : new Thickness(12, 10, 12, 12);
-        DockBody.CornerRadius = TransportGlass.CornerRadius = new CornerRadius(active ? 43 : 24);
+        TransportGlass.Margin = active ? new Thickness(12, 12, 12, 19) : new Thickness(0);
+        DockBody.CornerRadius = TransportGlass.CornerRadius = new CornerRadius(radius);
+        GlassMaterial.SetRadius(TransportGlass, radius);
         if (active)
         {
             DockBody.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(54, 14, 18, 29));
@@ -53,7 +55,7 @@ public sealed partial class GlassDock : UserControl
 
     private void LayoutControls(double width)
     {
-        Time.Visibility = width >= 750 && !_onStage ? Visibility.Visible : Visibility.Collapsed;
+        Time.Visibility = width >= 750 && _onStage != true ? Visibility.Visible : Visibility.Collapsed;
         Full.Visibility = width > 860 ? Visibility.Visible : Visibility.Collapsed;
         Shuffle.Visibility = Repeat.Visibility = width > 640 ? Visibility.Visible : Visibility.Collapsed;
     }

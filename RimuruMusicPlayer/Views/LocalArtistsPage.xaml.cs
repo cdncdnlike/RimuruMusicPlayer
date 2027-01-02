@@ -98,14 +98,8 @@ public sealed partial class LocalArtistsPage : Page
     {
         if (e.ClickedItem is LocalArtistInfo localArtistInfo)
         {
-            var grid = (Grid)
-                (
-                    (ContentControl)ArtistGridView.ContainerFromItem(e.ClickedItem)
-                ).ContentTemplateRoot;
-            var border = (Border)grid.Children[1];
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("ForwardConnectedAnimation", border);
+            if (GetCoverBorder(ArtistGridView, localArtistInfo) is { } border)
+                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalArtist = localArtistInfo;
             Data.ShellPage!.Navigate(
                 nameof(LocalArtistDetailPage),
@@ -157,12 +151,8 @@ public sealed partial class LocalArtistsPage : Page
     {
         if (sender is FrameworkElement { DataContext: LocalArtistInfo info })
         {
-            var grid = (Grid)
-                ((ContentControl)ArtistGridView.ContainerFromItem(info)).ContentTemplateRoot;
-            var border = (Border)grid.Children[1];
-            ConnectedAnimationService
-                .GetForCurrentView()
-                .PrepareToAnimate("ForwardConnectedAnimation", border);
+            if (GetCoverBorder(ArtistGridView, info) is { } border)
+                ConnectedAnimationService.GetForCurrentView().PrepareToAnimate("ForwardConnectedAnimation", border);
             Data.SelectedLocalArtist = info;
             Data.ShellPage!.Navigate(
                 nameof(LocalArtistDetailPage),
@@ -173,4 +163,9 @@ public sealed partial class LocalArtistsPage : Page
     }
 
     private void SelectButton_Click(object sender, RoutedEventArgs e) { }
+
+    private static Border? GetCoverBorder(ListViewBase view, object item) =>
+        view.ContainerFromItem(item) is ContentControl { ContentTemplateRoot: FrameworkElement root }
+            ? root.FindName("CoverBorder") as Border
+            : null;
 }
